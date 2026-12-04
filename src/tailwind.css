@@ -69,7 +69,8 @@
 
   /* ---------- Serviços: pasta de vidro (referência da pasta) ----------
      Fundo grafite, folhas brancas saindo por cima e frente de vidro fosco com aba.
-     Celular: carrossel com deslize; telas maiores: grade. A Etapa 3 troca pela rolagem animada. */
+     Sem animação: carrossel com deslize no celular e grade nas telas maiores.
+     Com animação (.is-flow, ligado pelo JS): seção fixa + coverflow guiado pela rolagem. */
   .svc-track {
     @apply -mx-[18px] mt-10 flex snap-x snap-mandatory list-none gap-5 overflow-x-auto px-[18px] pt-4 pb-10 m-0;
     scrollbar-width: none;
@@ -79,6 +80,57 @@
   @media (min-width: 64rem) { .svc-track { @apply grid-cols-3; } }
   @media (min-width: 90rem) { .svc-track { @apply grid-cols-4; } }
   .svc-item { @apply flex w-[min(84%,330px)] flex-none snap-center md:w-auto; }
+  .servicos:not(.is-flow) .svc-stage { @apply overflow-hidden py-16 sm:py-20; }
+
+  /* ---- Coverflow (Etapa 3) ---- */
+  .servicos.is-flow { overflow: clip; }
+  .servicos.is-flow .svc-stage {
+    @apply sticky top-0 flex flex-col justify-center overflow-hidden;
+    height: 100svh; padding-top: 76px; padding-bottom: 12px;
+  }
+  .servicos.is-flow .svc-h .b { font-size: clamp(2.2rem, 6vw, 4rem); }
+  .servicos.is-flow .svc-h .script { font-size: clamp(1.8rem, 4.8vw, 3.1rem); }
+  .servicos.is-flow .svc-lead { margin-top: .6rem; }
+  @media (max-height: 760px) { .servicos.is-flow .svc-lead { display: none; } }
+  .servicos.is-flow .svc-track {
+    @apply relative mx-0 mt-6 block overflow-visible p-0;
+    height: var(--track-h, 420px);
+    perspective: 1600px; perspective-origin: 50% 40%;
+  }
+  .servicos.is-flow .svc-item {
+    @apply absolute top-0 left-1/2;
+    width: var(--card-w); margin-left: calc(var(--card-w) / -2);
+    transform-style: preserve-3d; will-change: transform;
+    opacity: 1; filter: none;
+  }
+  .servicos.is-flow .svc-item:not(.is-active) { cursor: pointer; }
+  .servicos.is-flow .svc-item:not(.is-active) .fd { pointer-events: none; }
+  .servicos.is-flow .svc-item.is-active .fd-back { box-shadow: 0 44px 60px -30px rgb(0 0 0 / .6); }
+  .svc-item.is-active .fd-p1 { transform: translateY(-16px) rotate(-6deg); }
+  .svc-item.is-active .fd-p2 { transform: translateY(-10px); }
+  .svc-item.is-active .fd-p3 { transform: translateY(-6px) rotate(6deg); }
+
+  /* indicadores: setas + pontos (o ativo vira uma pílula com barra de progresso) */
+  .svc-nav { @apply mt-5 flex items-center justify-center gap-4; }
+  .svc-nav[hidden] { display: none; }
+  .svc-arrow {
+    @apply grid size-11 cursor-pointer place-items-center rounded-full border border-charcoal/25 bg-white/70 text-charcoal transition-[transform,background-color,color] duration-300;
+  }
+  .svc-arrow:hover { @apply bg-charcoal text-white; transform: translateY(-2px); }
+  .svc-arrow:disabled { @apply cursor-default opacity-35; transform: none; background: rgb(255 255 255 / .7); color: var(--color-charcoal); }
+  .svc-arrow .ico { @apply size-5; }
+  .svc-arrow:focus-visible, .svc-dot:focus-visible { outline: 3px solid var(--color-charcoal); outline-offset: 3px; }
+  .svc-dots { @apply flex items-center gap-2; }
+  .svc-dot {
+    @apply relative h-2.5 w-2.5 cursor-pointer overflow-hidden rounded-full border-0 bg-charcoal/25 p-0;
+    transition: width .45s var(--ease-soft), background-color .3s;
+  }
+  .svc-dot::before { content: ""; position: absolute; inset: -12px -4px; }
+  .svc-dot[aria-current="true"] { @apply w-9 bg-charcoal/20; }
+  .svc-dot[aria-current="true"]::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--color-charcoal);
+    transform-origin: left; transform: scaleX(var(--fill, 1));
+  }
 
   .fd { --tab-rise: 50px; @apply relative flex w-full flex-col pt-[100px]; isolation: isolate; }
   .fd.is-pinged { animation: fd-ping 1.2s var(--ease-soft); }
@@ -204,6 +256,35 @@
   .glass:focus-visible { outline: 3px solid var(--color-charcoal); outline-offset: 3px; }
   .glass-round { @apply w-14; }
   .glass-pill { @apply w-14 font-display text-[.95rem] font-semibold sm:w-auto sm:px-6; }
+
+  /* voltar ao topo: só aparece depois de rolar; o anel mostra quanto da página já foi lido */
+  .fab-top { transition: opacity .4s var(--ease-soft), transform .4s var(--ease-soft), visibility .4s, box-shadow .35s var(--ease-soft); }
+  .fab-top:not(.is-on) { @apply pointer-events-none invisible opacity-0; transform: translateY(14px) scale(.8); }
+  .fab-ring {
+    position: absolute; inset: 3px; border-radius: 999px; pointer-events: none;
+    background: conic-gradient(rgb(255 255 255 / .95) calc(var(--p, 0) * 1turn), rgb(255 255 255 / .18) 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  }
+  /* WhatsApp: pulso suave de tempos em tempos + aviso que aparece uma vez por visita */
+  .fab-wa::after {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 0 0 0 rgb(64 70 72 / .45);
+  }
+  html.anim .fab-wa.is-pulse::after { animation: wa-pulse 1.6s var(--ease-soft) 2; }
+  @keyframes wa-pulse { 0% { box-shadow: 0 0 0 0 rgb(64 70 72 / .45); } 100% { box-shadow: 0 0 0 16px rgb(64 70 72 / 0); } }
+  .fab-wa { overflow: visible; }
+  .fab-wa::before { overflow: hidden; }
+  .wa-hint {
+    @apply absolute right-0 bottom-[calc(100%+12px)] flex items-center gap-2 rounded-2xl bg-charcoal py-2.5 pr-2 pl-4 font-display text-[.88rem] font-semibold whitespace-nowrap text-white;
+    box-shadow: 0 16px 30px -14px rgb(0 0 0 / .6);
+    transition: opacity .4s var(--ease-soft), transform .4s var(--ease-soft);
+  }
+  .wa-hint::after { content: ""; position: absolute; right: 26px; top: 100%; border: 7px solid transparent; border-top-color: var(--color-charcoal); }
+  .wa-hint[hidden] { display: none; }
+  .wa-hint.is-off { opacity: 0; transform: translateY(8px); }
+  .wa-hint-x { @apply grid size-7 cursor-pointer place-items-center rounded-full border-0 bg-white/10 p-0 text-[1.1rem] leading-none text-white; }
+  .wa-hint-x:hover { @apply bg-white/25; }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass { background: rgb(43 43 43 / .92); }
   }

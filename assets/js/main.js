@@ -258,6 +258,14 @@
       closeMenu();
       if (!card) return;
       var item = card.parentNode;
+      /* com o coverflow ativo, a própria rolagem leva até a pasta */
+      if (svcFlow && svcFlow.isOn()) {
+        setTimeout(function () {
+          svcFlow.goTo($$('.svc-item', svcTrack).indexOf(item));
+          setTimeout(function () { card.classList.remove('is-pinged'); void card.offsetWidth; card.classList.add('is-pinged'); }, 1400);
+        }, 50);
+        return;
+      }
       setTimeout(function () {
         svcTrack.scrollTo({ left: item.offsetLeft - (svcTrack.clientWidth - item.offsetWidth) / 2, behavior: 'smooth' });
         card.classList.remove('is-pinged'); void card.offsetWidth; card.classList.add('is-pinged');
@@ -466,5 +474,199 @@
       });
     }
   }
+
+  /* ---------- Etapa 3: coverflow dos serviços guiado pela rolagem ----------
+     A seção ganha altura extra e o palco fica fixo (sticky). Cada trecho de rolagem passa uma pasta:
+     a do centro fica em foco, as vizinhas diminuem, giram e escurecem. Pontos, setas, teclado e
+     deslize lateral levam a página até a posição da pasta escolhida. Sem animação (prefers-reduced-motion)
+     ou em telas muito baixas, fica o carrossel/grade normal. */
+  var svcFlow = (function () {
+    var section = $('#servicos'), track = svcTrack, items = $$('.svc-item', track);
+    var nav = $('#svcNav'), dotsBox = $('#svcDots'), live = $('#svcLive');
+    var n = items.length, on = false, step = 0, top0 = 0, cardW = 0, gap = 0, active = -1, lastW = 0, lastH = 0, raf = 0;
+    if (!section || !n) return null;
+
+    dotsBox.innerHTML = items.map(function (it, i) {
+      var name = $('.fd-title', it).textContent;
+      return '<button type="button" class="svc-dot" data-i="' + i + '" aria-label="Ir para ' + name + ' (' + (i + 1) + ' de ' + n + ')"></button>';
+    }).join('');
+    var dots = $$('.svc-dot', dotsBox), arrows = $$('.svc-arrow', nav);
+
+    function canFlow() { return animOn && window.innerHeight >= 600 && window.innerWidth >= 340; }
+    function absTop(el) { var y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; }
+
+    function measure() {
+      var w = window.innerWidth, h = window.innerHeight;
+      cardW = Math.min(w * (w < 640 ? .78 : .5), w < 640 ? 330 : 360);
+      gap = cardW * (w < 640 ? .64 : w < 1024 ? .7 : .78);
+      track.style.setProperty('--card-w', cardW + 'px');
+      items.forEach(function (it) { it.style.height = ''; });
+      var maxH = 0;
+      items.forEach(function (it) { maxH = Math.max(maxH, it.offsetHeight); });
+      items.forEach(function (it) { it.style.height = maxH + 'px'; });
+      track.style.setProperty('--track-h', maxH + 'px');
+      step = Math.round(h * (w < 640 ? .6 : .5));
+      section.style.height = (h + step * (n - 1)) + 'px';
+      top0 = absTop(section);
+      lastW = w; lastH = h;
+    }
+
+    /* pausa em cada pasta: o miolo de cada trecho de rolagem anda, as pontas ficam paradas */
+    function settle(p) {
+      var i = Math.floor(p), f = p - i;
+      var t = Math.min(1, Math.max(0, (f - .2) / .6));
+      return i + t * t * (3 - 2 * t);
+    }
+    function progress() {
+      var y = window.pageYOffset || 0;
+      return Math.min(n - 1, Math.max(0, (y - top0) / step));
+    }
+
+    function render() {
+      raf = 0;
+      if (!on) return;
+      var raw = progress(), p = settle(raw), wide = window.innerWidth >= 640;
+      items.forEach(function (it, i) {
+        var o = i - p, a = Math.abs(o), sgn = o < 0 ? -1 : 1;
+        var x = o * gap + sgn * Math.max(0, a - 1) * gap * -.18;
+        var rot = -sgn * Math.min(a, 1) * (wide ? 34 : 26);
+        var sc = 1 - Math.min(a, 2) * .1, z = -Math.min(a, 3) * 140;
+        it.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,' + z.toFixed(1) + 'px) rotateY(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
+        it.style.opacity = a > 2.6 ? 0 : Math.min(1, 1 - Math.max(0, a - 1.6)).toFixed(3);
+        it.style.filter = a < .02 ? 'none' : 'brightness(' + (1 - Math.min(a, 2) * .09).toFixed(3) + ')';
+        it.style.zIndex = String(100 - Math.round(a * 10));
+        it.style.visibility = a > 2.8 ? 'hidden' : '';
+      });
+      var cur = Math.round(p);
+      if (cur !== active) setActive(cur);
+      var d = dots[cur]; if (d) d.style.setProperty('--fill', (1 - Math.min(1, Math.abs(raw - cur) * 2)).toFixed(3));
+    }
+    function setActive(i) {
+      active = i;
+      items.forEach(function (it, k) {
+        it.classList.toggle('is-active', k === i);
+        it.setAttribute('aria-current', k === i ? 'true' : 'false');
+      });
+      dots.forEach(function (d, k) { d.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+      arrows[0].disabled = i === 0; arrows[1].disabled = i === n - 1;
+      live.textContent = 'Serviço ' + (i + 1) + ' de ' + n + ': ' + $('.fd-title', items[i]).textContent;
+    }
+    function schedule() { if (!raf) raf = requestAnimationFrame(render); }
+
+    function goTo(i) {
+      i = Math.max(0, Math.min(n - 1, i));
+      if (!on) return false;
+      var y = top0 + i * step + 1;
+      if (lenis) lenis.scrollTo(y, { duration: Math.min(1.6, .7 + Math.abs(i - active) * .18) });
+      else window.scrollTo({ top: y, behavior: 'smooth' });
+      return true;
+    }
+
+    function enable() {
+      on = true;
+      section.classList.add('is-flow');
+      nav.hidden = false;
+      items.forEach(function (it) { it.classList.add('is-visible', 'is-done'); });
+      measure(); active = -1; render();
+    }
+    function disable() {
+      on = false;
+      section.classList.remove('is-flow');
+      section.style.height = ''; nav.hidden = true;
+      items.forEach(function (it) {
+        it.style.cssText = it.style.cssText.replace(/(transform|opacity|filter|z-index|visibility|height):[^;]*;?/g, '');
+        it.classList.remove('is-active'); it.removeAttribute('aria-current');
+      });
+    }
+    function sync() {
+      var want = canFlow();
+      if (want && !on) enable();
+      else if (!want && on) disable();
+      else if (on && (window.innerWidth !== lastW || Math.abs(window.innerHeight - lastH) > 120)) { measure(); render(); }
+    }
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(sync, 150); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (on) { measure(); render(); } });
+    window.addEventListener('load', function () { if (on) { top0 = absTop(section); render(); } });
+
+    /* clique numa pasta lateral: traz para o centro (em vez de abrir o pedido) */
+    track.addEventListener('click', function (e) {
+      if (!on) return;
+      var it = e.target.closest('.svc-item');
+      if (it && !it.classList.contains('is-active')) { e.preventDefault(); e.stopPropagation(); goTo(items.indexOf(it)); }
+    }, true);
+    dotsBox.addEventListener('click', function (e) { var d = e.target.closest('.svc-dot'); if (d) goTo(+d.getAttribute('data-i')); });
+    arrows.forEach(function (b) { b.addEventListener('click', function () { goTo(active + +b.getAttribute('data-step')); }); });
+    /* teclado: setas quando o foco está nos serviços; Tab numa pasta lateral traz ela para o centro */
+    section.addEventListener('keydown', function (e) {
+      if (!on || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); goTo(active + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(active - 1); }
+    });
+    track.addEventListener('focusin', function (e) {
+      if (!on) return;
+      var it = e.target.closest('.svc-item'), i = items.indexOf(it);
+      if (i > -1 && i !== active) goTo(i);
+    });
+    /* celular: deslizar para o lado também troca de pasta */
+    var sx = 0, sy = 0;
+    track.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    track.addEventListener('touchend', function (e) {
+      if (!on) return;
+      var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) goTo(active + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+
+    sync();
+    return { goTo: function (i) { return goTo(i); }, isOn: function () { return on; } };
+  })();
+
+  /* ---------- Voltar ao topo (aparece depois de rolar, anel de progresso) e aviso do WhatsApp ---------- */
+  (function () {
+    var topBtn = $('#toTop'), ring = $('.fab-ring', topBtn), waFab = $('#waFab'), hint = $('#waHint'), queued = false;
+    function upd() {
+      queued = false;
+      var y = window.pageYOffset || 0, max = document.documentElement.scrollHeight - window.innerHeight;
+      topBtn.classList.toggle('is-on', y > window.innerHeight * .6);
+      ring.style.setProperty('--p', max > 0 ? Math.min(1, y / max).toFixed(4) : '0');
+    }
+    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(upd); } }, { passive: true });
+    upd();
+    topBtn.addEventListener('click', function () { setTimeout(function () { var h = $('.brand'); if (h) h.focus({ preventScroll: true }); }, 900); });
+
+    var KEY = 'aura-wa-hint';
+    var seen = false; try { seen = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
+    function hideHint() {
+      if (hint.hidden) return;
+      hint.classList.add('is-off');
+      setTimeout(function () { hint.hidden = true; }, 400);
+      try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+    }
+    function showHint() {
+      if (seen || !hint.hidden) return;
+      seen = true;
+      hint.hidden = false; hint.classList.add('is-off');
+      requestAnimationFrame(function () { requestAnimationFrame(function () { hint.classList.remove('is-off'); }); });
+      waFab.classList.remove('is-pulse'); void waFab.offsetWidth; waFab.classList.add('is-pulse');
+      setTimeout(hideHint, 7000);
+    }
+    $('.wa-hint-x', hint).addEventListener('click', hideHint);
+    waFab.addEventListener('click', hideHint);
+    /* mostra quando a pessoa chega aos serviços (momento em que costuma surgir a dúvida) */
+    var svcSec = $('#servicos');
+    if ('IntersectionObserver' in window && svcSec) {
+      var wio = new IntersectionObserver(function (en) {
+        if (en[0].isIntersecting) { setTimeout(showHint, 1200); wio.disconnect(); }
+      }, { threshold: .25 });
+      wio.observe(svcSec);
+    }
+    /* pulso discreto a cada 20 s enquanto o aviso já foi visto */
+    setInterval(function () {
+      if (document.hidden || !hint.hidden) return;
+      waFab.classList.remove('is-pulse'); void waFab.offsetWidth; waFab.classList.add('is-pulse');
+    }, 20000);
+  })();
+
 
 })();

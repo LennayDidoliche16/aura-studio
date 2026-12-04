@@ -94,11 +94,21 @@
 </section>
 
 <!-- ===================== SERVIÇOS (referência 2: cards arredondados com aba de pasta, título, descrição e detalhes) ===================== -->
-<section class="servicos relative overflow-hidden bg-linear-to-b from-white via-paper to-mist py-16 sm:py-20" id="servicos" aria-labelledby="t-serv">
-  <div class="wrap">
-    <h2 class="svc-h" id="t-serv" data-split><span class="b">Nossos</span><span class="script">serviços</span></h2>
-    <p class="svc-lead" data-reveal>Conheça cada serviço e toque em <strong>Contratar</strong> para enviar o seu pedido.</p>
-    <ul class="svc-track" id="svcTrack" aria-label="Serviços"></ul>
+<!-- Etapa 3: com animação ativa, a seção fica fixa na tela e a rolagem passa as pastas em coverflow
+     (pasta em foco no centro, laterais menores e giradas). Sem animação, vale o carrossel/grade normal. -->
+<section class="servicos relative bg-linear-to-b from-white via-paper to-mist" id="servicos" aria-labelledby="t-serv">
+  <div class="svc-stage">
+    <div class="wrap">
+      <h2 class="svc-h" id="t-serv" data-split><span class="b">Nossos</span><span class="script">serviços</span></h2>
+      <p class="svc-lead" data-reveal>Conheça cada serviço e toque em <strong>Contratar</strong> para enviar o seu pedido.</p>
+      <ul class="svc-track" id="svcTrack" aria-label="Serviços"></ul>
+      <div class="svc-nav" id="svcNav" hidden>
+        <button type="button" class="svc-arrow" data-step="-1" aria-label="Serviço anterior"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
+        <div class="svc-dots" id="svcDots"></div>
+        <button type="button" class="svc-arrow" data-step="1" aria-label="Próximo serviço"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+      </div>
+      <p class="sr-only" id="svcLive" aria-live="polite"></p>
+    </div>
   </div>
 </section>
 
@@ -190,8 +200,9 @@
 
 <!-- Botões flutuantes em liquid glass (referência 3): voltar ao topo e WhatsApp -->
 <div class="fab-dock fixed right-[max(16px,env(safe-area-inset-right))] bottom-[calc(16px+env(safe-area-inset-bottom))] z-[55] flex items-center gap-3">
-  <a class="glass glass-round" id="toTop" href="#topo" aria-label="Voltar ao topo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up"/></svg></a>
-  <a class="glass glass-pill" data-wa href="#" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span class="hidden sm:inline" aria-hidden="true">WhatsApp</span></a>
+  <a class="glass glass-round fab-top" id="toTop" href="#topo" aria-label="Voltar ao topo"><span class="fab-ring" aria-hidden="true"></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up"/></svg></a>
+  <span class="wa-hint" id="waHint" role="status" hidden>Fale com a gente no WhatsApp <button type="button" class="wa-hint-x" aria-label="Fechar aviso">×</button></span>
+  <a class="glass glass-pill fab-wa" id="waFab" data-wa href="#" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span class="hidden sm:inline" aria-hidden="true">WhatsApp</span></a>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
