@@ -483,7 +483,7 @@
   var svcFlow = (function () {
     var section = $('#servicos'), track = svcTrack, items = $$('.svc-item', track);
     var nav = $('#svcNav'), dotsBox = $('#svcDots'), live = $('#svcLive');
-    var n = items.length, on = false, step = 0, top0 = 0, cardW = 0, gap = 0, active = -1, lastW = 0, lastH = 0, raf = 0;
+    var n = items.length, on = false, fit = 1, step = 0, top0 = 0, cardW = 0, gap = 0, active = -1, lastW = 0, lastH = 0, raf = 0;
     if (!section || !n) return null;
 
     dotsBox.innerHTML = items.map(function (it, i) {
@@ -504,7 +504,15 @@
       var maxH = 0;
       items.forEach(function (it) { maxH = Math.max(maxH, it.offsetHeight); });
       items.forEach(function (it) { it.style.height = maxH + 'px'; });
+      /* telas baixas: diminui as pastas até título + pastas + indicadores caberem no palco */
+      fit = 1;
       track.style.setProperty('--track-h', maxH + 'px');
+      var stage = section.firstElementChild, wrap = stage.firstElementChild;
+      var cs = getComputedStyle(stage), room = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 8;
+      var extra = wrap.offsetHeight - room;
+      if (extra > 0) fit = Math.max(.6, (maxH - extra) / maxH);
+      track.style.setProperty('--track-h', Math.round(maxH * fit) + 'px');
+      gap *= fit;
       step = Math.round(h * (w < 640 ? .6 : .5));
       section.style.height = (h + step * (n - 1)) + 'px';
       top0 = absTop(section);
@@ -530,7 +538,7 @@
         var o = i - p, a = Math.abs(o), sgn = o < 0 ? -1 : 1;
         var x = o * gap + sgn * Math.max(0, a - 1) * gap * -.18;
         var rot = -sgn * Math.min(a, 1) * (wide ? 34 : 26);
-        var sc = 1 - Math.min(a, 2) * .1, z = -Math.min(a, 3) * 140;
+        var sc = (1 - Math.min(a, 2) * .1) * fit, z = -Math.min(a, 3) * 140;
         it.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,' + z.toFixed(1) + 'px) rotateY(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
         it.style.opacity = a > 2.6 ? 0 : Math.min(1, 1 - Math.max(0, a - 1.6)).toFixed(3);
         it.style.filter = a < .02 ? 'none' : 'brightness(' + (1 - Math.min(a, 2) * .09).toFixed(3) + ')';

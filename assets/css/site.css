@@ -184,7 +184,7 @@
                   radial-gradient(circle at 100% 50%, #0000 var(--r), #000 calc(var(--r) + .5px)) 0 0 / 100% var(--s) no-repeat round;
             mask-composite: intersect; }
   .about-stamp .h2 { color: var(--white); font-size: clamp(2.8rem, 9vw, 5.4rem); }
-  .about-stamp .h2 .pk { color: var(--mist); }
+  .about-stamp .h2 .pk { color: var(--silver); }
   .about-stamp p { max-width: 38rem; font-size: clamp(1.02rem, 2.4vw, 1.2rem); line-height: 1.65; }
   .about-stamp strong { color: var(--mist); font-weight: 800; }
   .about-stamp .btn { margin-top: .4rem; }
@@ -271,11 +271,22 @@
   .f-copy { margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid rgba(255, 255, 255, .25); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem 1rem; font-size: .82rem; color: var(--paper); }
   .f-copy a { color: var(--silver); }
   @media (min-width: 860px) { .f-grid { grid-template-columns: 1.4fr 1fr 1.1fr 1fr; } }
+  @media (min-width: 600px) and (max-width: 859px) { .f-grid { grid-template-columns: 1fr 1fr; gap: 2.4rem 2rem; } }
+  /* telas bem estreitas: formulário com menos recuo para não cortar os textos */
+  @media (max-width: 400px) {
+    .ct-right { margin: .45rem; padding: 1.4rem 1rem; border-radius: 26px; }
+    .field input, .field select, .field textarea { padding: .7rem .9rem; border-radius: 16px; }
+    .field { margin-bottom: .7rem; }
+  }
 
 
   /* ---------- Tipografia: títulos pesados e apertados, textos arredondados ---------- */
   .h2, .diff-title .serif, .folder h3, .opt-body b, .dcard h3 { font-family: var(--serif); font-weight: 800; letter-spacing: -.035em; line-height: 1.02; }
-  .h2 .pk, .hero h1 .pk { font-style: normal; }
+  .hero h1 .pk { font-style: normal; }
+  /* Etapa 4: os demais títulos seguem o padrão de "Qual solução é ideal para você?" (sans pesada + serifa itálica) */
+  .h2 .pk { font-family: var(--script); font-weight: 400; font-style: italic; letter-spacing: -.01em; font-size: .86em; color: var(--gray-text); padding-inline-end: .06em; }
+  #t-sobre .pk, #t-faq .pk { display: block; font-size: .78em; line-height: 1; margin-top: -.04em; }
+  #t-faq { text-align: center; }
   .opt-body b { letter-spacing: -.02em; }
   .folder h3 { font-size: clamp(1.45rem, 2vw, 1.8rem); }
   .eyebrow, .tab, .btn, .band-track span, .folder-tab { font-family: var(--serif); }
