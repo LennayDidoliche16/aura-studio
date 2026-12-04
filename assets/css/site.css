@@ -19,6 +19,7 @@
     --charcoal-2: #2B2B2B;
     --erro: #A3201A;
     --ease: cubic-bezier(.22, .8, .2, 1);
+    --brand: "JA Jayagiri Sans", "Fredoka", "Nunito", system-ui, sans-serif;
     --script: "Instrument Serif", Georgia, "Times New Roman", serif;
     --serif: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
     --font: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -164,9 +165,8 @@
 
   /* ---------- Serviços: título e fundo claro (cards em src/tailwind.css) ---------- */
   .svc-h { text-align: center; line-height: 1; }
-  .svc-h .b { display: block; font-family: var(--serif); font-weight: 800; font-size: clamp(2.3rem, 7.4vw, 4.6rem); color: var(--charcoal); letter-spacing: -.045em; }
-  .svc-h .b em { font-style: normal; color: var(--gray); }
-  .svc-h .script { display: block; font-family: var(--script); font-weight: 400; font-style: italic; letter-spacing: -.01em; font-size: clamp(2.8rem, 8vw, 5rem); line-height: 1.15; color: var(--gray-text); margin-top: -.02em; }
+  .svc-h .b { display: block; font-family: var(--brand); font-weight: 700; font-size: clamp(3.2rem, 11vw, 6.6rem); line-height: .9; color: var(--charcoal); letter-spacing: -.035em; }
+  .svc-h .script { display: block; font-family: var(--script); font-weight: 400; font-style: italic; letter-spacing: -.01em; font-size: clamp(3.1rem, 10.6vw, 6.4rem); line-height: 1.05; padding-inline-end: .1em; color: var(--gray-text); margin-top: -.02em; }
   .svc-lead { text-align: center; margin: 1.3rem auto 0; max-width: 32rem; color: var(--gray-text); }
 
   /* ---------- Quem somos (balão em selo, como na referência) ---------- */

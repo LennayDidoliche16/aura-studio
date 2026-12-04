@@ -17,7 +17,6 @@
   /* ---------- Serviços: para adicionar um, copie uma linha e mude os dados ---------- */
   var GROUPS = { curriculos: 'Currículos', identidade: 'Design Gráfico', sites: 'Soluções Digitais' };
   /* Ícone de cada serviço (ids do conjunto de ícones no fim do index.html) */
-  var ICONS = { curriculo: 'i-file-text', logotipo: 'i-pen-tool', landing: 'i-layout', planner: 'i-calendar', financeiro: 'i-chart', post: 'i-phone', cartao: 'i-card' };
   /* Sem preços: o valor é combinado no atendimento. t1/t2 = título em duas linhas na vitrine. */
   var SERVICES = [
     { id: 'curriculo', cat: 'curriculos', t1: 'Currículo', t2: 'Digital', name: 'Currículo Digital',
@@ -210,7 +209,8 @@
           '<div class="fd-paper fd-p3"><i></i><i></i></div>' +
         '</div>' +
         '<div class="fd-front">' +
-          '<header class="fd-tab"><span class="fd-ico">' + icon(ICONS[s.id]) + '</span><div><h3 class="fd-title" id="svc-t-' + s.id + '">' + s.name + '</h3><p class="fd-cat">' + GROUPS[s.cat] + '</p></div></header>' +
+          '<svg class="fd-edge" aria-hidden="true" focusable="false"><path/></svg>' +
+          '<header class="fd-tab"><h3 class="fd-title" id="svc-t-' + s.id + '">' + s.name + '</h3><p class="fd-cat">' + GROUPS[s.cat] + '</p></header>' +
           '<p class="fd-desc">' + s.desc + '</p>' + opts +
           '<footer class="fd-foot">' +
             '<p class="fd-num"><span class="n">' + pad2(i + 1) + '</span><span class="t">/ ' + pad2(SERVICES.length) + '</span></p>' +
@@ -219,6 +219,37 @@
         '</div>' +
       '</article></li>';
   }).join('');
+  /* Frente da pasta numa peça só: o contorno (corpo + aba + rampa) é calculado a partir
+     do tamanho real do card e do título, e vira um clip-path; o mesmo traçado desenha o brilho da borda. */
+  function folderPath(w, h, tw, th) {
+    var R = 22, r = 18, sw = 38;
+    tw = Math.max(r + 40, Math.min(tw, w - R - sw - 4));
+    return 'M0 ' + (h - R) + 'V' + r + 'A' + r + ' ' + r + ' 0 0 1 ' + r + ' 0' +
+      'H' + tw + 'C' + (tw + sw * .5) + ' 0 ' + (tw + sw * .5) + ' ' + th + ' ' + (tw + sw) + ' ' + th +
+      'H' + (w - R) + 'A' + R + ' ' + R + ' 0 0 1 ' + w + ' ' + (th + R) +
+      'V' + (h - R) + 'A' + R + ' ' + R + ' 0 0 1 ' + (w - R) + ' ' + h +
+      'H' + R + 'A' + R + ' ' + R + ' 0 0 1 0 ' + (h - R) + 'Z';
+  }
+  function shapeFolder(front) {
+    var w = front.offsetWidth, h = front.offsetHeight, tab = front.querySelector('.fd-tab');
+    if (!w || !h || !tab) return;
+    var d = folderPath(w, h, tab.offsetLeft + tab.offsetWidth, tab.offsetHeight);
+    front.style.clipPath = "path('" + d + "')";
+    var svg = front.querySelector('.fd-edge');
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    svg.firstChild.setAttribute('d', d);
+    front.classList.add('is-shaped');
+  }
+  var fronts = Array.prototype.slice.call(svcTrack.querySelectorAll('.fd-front'));
+  if ('ResizeObserver' in window) {
+    var ro = new ResizeObserver(function (entries) { entries.forEach(function (e) { shapeFolder(e.target); }); });
+    fronts.forEach(function (f) { ro.observe(f); });
+  } else {
+    fronts.forEach(shapeFolder);
+    window.addEventListener('resize', function () { fronts.forEach(shapeFolder); });
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fronts.forEach(shapeFolder); });
+
   function findService(id) { return SERVICES.filter(function (x) { return x.id === id; })[0]; }
   /* Links de serviço do rodapé: leva até a seção e centraliza o card no carrossel do celular */
   $$('[data-svc]').forEach(function (a) {
