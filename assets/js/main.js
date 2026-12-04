@@ -470,6 +470,7 @@
           var t = document.querySelector(id); if (!t) return;
           e.preventDefault();
           if (id === '#topo') lenis.scrollTo(0); else lenis.scrollTo(t, { offset: -70 });
+          if (t.hasAttribute('tabindex')) t.focus({ preventScroll: true });
         });
       });
     }

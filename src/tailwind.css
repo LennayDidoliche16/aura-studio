@@ -232,6 +232,11 @@
   html.anim .dif-chip[data-reveal]:not(.is-done) { transition: opacity .8s var(--ease-soft) var(--d, 0ms), transform 1.1s cubic-bezier(.34, 1.4, .64, 1) var(--d, 0ms), filter .8s var(--ease-soft) var(--d, 0ms); }
   .dif-lead { @apply m-0 mt-12 max-w-[640px] font-sans text-[clamp(1.35rem,2.8vw,2rem)] leading-[1.45] font-light text-white/90; }
   
+  /* link "pular para o conteúdo": só aparece ao navegar pelo teclado */
+  .skip-link { @apply fixed top-3 left-3 z-[100] -translate-y-24 rounded-full bg-charcoal px-5 py-3 font-display text-[.9rem] font-bold text-white no-underline transition-transform duration-300; }
+  .skip-link:focus { @apply translate-y-0; outline: 3px solid var(--color-silver); outline-offset: 2px; }
+  main:focus { outline: none; }
+
   /* ---------- Liquid glass (referência 3): voltar ao topo e WhatsApp ----------
      Vidro com leve tom grafite para continuar visível sobre fundos claros. */
   .glass {
