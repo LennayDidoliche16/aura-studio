@@ -10,7 +10,7 @@
 <!-- Tipografia: títulos em Plus Jakarta Sans, textos em Nunito, destaque em Kaushan Script -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Nunito:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Nunito:wght@400;500;600;700;800&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
 <link rel="preload" as="image" href="assets/img/hero-notebook.webp" fetchpriority="high">
 <!-- site.css: estilos originais (paleta neutra). tailwind.css: utilitários e componentes novos (gerado a partir de src/tailwind.css) -->
 <link rel="stylesheet" href="assets/css/site.css">
@@ -57,25 +57,23 @@
 </header>
 
 <main>
-<!-- ===================== INÍCIO (referência 1: bloco visual + bloco tipográfico; referência 5: notebook sobre fundo claro) ===================== -->
-<section class="hero hero-stripes relative py-6 sm:py-10 lg:py-14" id="inicio" aria-labelledby="t-hero">
-  <div class="wrap">
-    <div class="hero-frame grid gap-2 rounded-[30px] bg-white p-2.5 sm:p-3.5 lg:grid-cols-[1.05fr_1fr] lg:gap-0">
-      <figure class="hero-media relative m-0 aspect-square overflow-hidden rounded-[22px] bg-paper sm:aspect-[16/11] lg:aspect-auto lg:min-h-[min(74vh,620px)]">
-        <img id="heroPhoto" class="absolute inset-0 size-full object-cover object-[0%_0%]" src="assets/img/hero-notebook.webp" alt="Notebook aberto, visto de cima, sobre uma mesa branca" width="736" height="917" fetchpriority="high" decoding="async">
-        <span class="logo hero-logo absolute right-[6%] bottom-[5%] w-[34%] max-w-[250px] sm:right-[7%] sm:bottom-[7%] sm:w-[44%] text-charcoal" role="img" aria-label="Aura Studio"></span>
-      </figure>
-      <div class="hero-copy flex flex-col justify-center px-3 pt-6 pb-4 text-center sm:px-10 sm:pt-10 lg:px-14 lg:py-12 lg:text-left">
-        <h1 id="t-hero" class="text-charcoal">
-          <span class="block font-script text-[clamp(2.1rem,5vw,3.4rem)] leading-none text-gray -rotate-3 lg:origin-left">Criatividade,</span>
-          <span class="mt-3 block font-display text-[clamp(2rem,5.2vw,4.1rem)] font-extrabold uppercase leading-[1.04] tracking-[-.035em]">tecnologia e soluções digitais</span>
-          <span class="mt-4 block font-display text-[.8rem] font-semibold uppercase tracking-[.24em] text-gray-text sm:text-[.88rem]">para o seu negócio.</span>
-        </h1>
-        <p class="hero-copy-p mx-auto mt-6 max-w-[32rem] text-[1.05rem] leading-relaxed text-gray-text lg:mx-0">Transformamos ideias em soluções digitais criativas, funcionais e personalizadas para facilitar sua rotina e fortalecer sua presença digital.</p>
-        <div class="hero-actions mt-8 border-y border-silver">
-          <a class="hero-row" href="#servicos"><span>Conheça nossos serviços</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-          <a class="hero-row border-t border-silver" href="#solucao"><span>Qual solução é ideal?</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-        </div>
+<!-- ===================== INÍCIO (referência 1: bloco visual + bloco tipográfico; a foto principal, referência 5, é o fundo) ===================== -->
+<section class="hero relative overflow-hidden bg-white" id="inicio" aria-labelledby="t-hero">
+  <figure class="hero-media relative m-0 aspect-square w-full sm:aspect-[16/10] lg:absolute lg:inset-y-0 lg:left-0 lg:aspect-auto lg:w-[56%]">
+    <img id="heroPhoto" class="absolute inset-0 size-full object-cover object-[0%_0%]" src="assets/img/hero-notebook.webp" alt="Notebook aberto, visto de cima, sobre uma mesa branca" width="736" height="917" fetchpriority="high" decoding="async">
+    <span class="logo hero-logo absolute right-[6%] bottom-[5%] w-[34%] max-w-[240px] text-charcoal sm:w-[30%] lg:right-[10%] lg:bottom-[9%] lg:w-[36%]" role="img" aria-label="Aura Studio"></span>
+  </figure>
+  <div class="wrap relative grid lg:min-h-[min(88vh,780px)] lg:grid-cols-2">
+    <div class="hero-copy flex flex-col justify-center pt-8 pb-14 text-center lg:col-start-2 lg:py-20 lg:pl-10 lg:text-left">
+      <h1 id="t-hero" class="text-charcoal">
+        <span class="block font-script text-[clamp(2.1rem,5vw,3.4rem)] leading-none text-gray -rotate-3 lg:origin-left">Criatividade,</span>
+        <span class="mt-3 block font-display text-[clamp(2rem,5.2vw,4.1rem)] font-extrabold uppercase leading-[1.04] tracking-[-.035em]">tecnologia e soluções digitais</span>
+        <span class="mt-4 block font-display text-[.8rem] font-semibold uppercase tracking-[.24em] text-gray-text sm:text-[.88rem]">para o seu negócio.</span>
+      </h1>
+      <p class="hero-copy-p mx-auto mt-6 max-w-[32rem] text-[1.05rem] leading-relaxed text-gray-text lg:mx-0">Transformamos ideias em soluções digitais criativas, funcionais e personalizadas para facilitar sua rotina e fortalecer sua presença digital.</p>
+      <div class="hero-actions mt-8 border-y border-silver">
+        <a class="hero-row" href="#servicos"><span>Conheça nossos serviços</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        <a class="hero-row border-t border-silver" href="#solucao"><span>Qual solução é ideal?</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
       </div>
     </div>
   </div>
@@ -121,11 +119,14 @@
   </div>
 </section>
 
-<!-- ===================== DIFERENCIAIS ===================== -->
-<section class="difs striped" id="diferenciais" aria-labelledby="t-dif">
-  <div class="wrap">
-    <div class="sec-head"><h2 class="h2" id="t-dif" data-split>Nossos <span class="pk">diferenciais</span></h2></div>
-    <ul class="dif" id="difList"></ul>
+<!-- ===================== DIFERENCIAIS (pílulas de vidro sobre fundo preto) ===================== -->
+<section class="difs relative overflow-hidden bg-black py-20 text-white sm:py-28" id="diferenciais" aria-labelledby="t-dif">
+  <div class="wrap max-w-[760px]">
+    <div class="dif-progress" aria-hidden="true"><span></span></div>
+    <h2 class="dif-pill" id="t-dif" data-reveal>Nossos diferenciais</h2>
+    <ul class="dif-cloud" id="difList"></ul>
+    <p class="dif-lead" data-reveal style="--d:200ms">Tudo pensado para unir criatividade, organização e funcionalidade em soluções que fortalecem o seu negócio.</p>
+    <p class="dif-motto" aria-hidden="true"><span>Aura</span><span>Studio</span></p>
   </div>
 </section>
 <div class="band" aria-hidden="true"><div class="band-track"></div></div>

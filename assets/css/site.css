@@ -166,7 +166,7 @@
   .svc-h { text-align: center; line-height: 1; }
   .svc-h .b { display: block; font-family: var(--serif); font-weight: 800; font-size: clamp(2.3rem, 7.4vw, 4.6rem); color: var(--charcoal); letter-spacing: -.045em; }
   .svc-h .b em { font-style: normal; color: var(--gray); }
-  .svc-h .script { display: block; font-family: var(--script); font-weight: 400; font-size: clamp(2.4rem, 7vw, 4.4rem); color: var(--charcoal); transform: rotate(-3deg); margin-top: -.06em; }
+  .svc-h .script { display: block; font-family: "Pinyon Script", var(--script); font-weight: 400; font-size: clamp(2.8rem, 8vw, 5rem); line-height: 1.15; color: var(--gray-text); margin-top: -.02em; }
   .svc-lead { text-align: center; margin: 1.3rem auto 0; max-width: 32rem; color: var(--gray-text); }
 
   /* ---------- Quem somos (balão em selo, como na referência) ---------- */
@@ -199,16 +199,6 @@
   html.anim .about-w .sticker { transition-delay: .5s; }
 
   /* ---------- Diferenciais ---------- */
-  .difs { padding: 4.5rem 0; }
-  .dif { list-style: none; margin: 2.2rem 0 0; padding: 0; display: grid; gap: 1.2rem; }
-  .dcard { display: grid; justify-items: center; align-content: center; gap: .8rem; min-height: 150px; padding: 1.5rem 1rem; text-align: center; border: 8px solid #FFFFFF; border-radius: 6px; background: var(--mist); color: var(--charcoal); box-shadow: 0 22px 30px -22px rgba(0, 0, 0, .75); transition: transform .35s var(--ease), background-color .3s; }
-  .dcard:hover { transform: translateY(-6px); background: var(--mist); }
-  .dcard .ic { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--charcoal); color: var(--silver); transition: transform .5s var(--ease); }
-  .dcard:hover .ic { transform: rotate(-10deg) scale(1.1); }
-  .dcard .ic .ico { width: 26px; height: 26px; }
-  .dcard h3 { font-family: var(--serif); font-size: 1.45rem; font-weight: 600; line-height: 1.1; }
-  @media (min-width: 640px) { .dif { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 960px) { .dif { grid-template-columns: repeat(3, 1fr); gap: 1.6rem; } }
 
   /* ---------- FAQ ---------- */
   .faq { padding: 5rem 0 4rem; background: var(--paper); }
@@ -289,7 +279,6 @@
   .h2 .pk, .hero h1 .pk { font-style: normal; }
   .opt-body b { letter-spacing: -.02em; }
   .folder h3 { font-size: clamp(1.45rem, 2vw, 1.8rem); }
-  .dcard h3 { font-size: 1.25rem; letter-spacing: -.025em; }
   .eyebrow, .tab, .btn, .band-track span, .folder-tab { font-family: var(--serif); }
   .tab, .btn { letter-spacing: 0; }
   .folder .btn { letter-spacing: .06em; }

@@ -97,8 +97,9 @@
     var words = ['Criatividade', 'Organização', 'Personalização', 'Funcionalidade', 'Compromisso', 'Soluções digitais acessíveis'];
     var one = words.map(function (w) { return '<span>' + w + '<svg class="ico ico-fill" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spark"/></svg></span>'; }).join('');
     $$('.band-track').forEach(function (b) { b.innerHTML = one + one + one + one; });
+    var TILT = [-8, 6, -3, 7, -6, 4];
     $('#difList').innerHTML = DIFERENCIAIS.map(function (d, i) {
-      return '<li class="dcard" data-reveal style="--d:' + (i * 80) + 'ms"><span class="ic">' + icon(d[1]) + '</span><h3>' + d[0] + '</h3></li>';
+      return '<li class="dif-chip" data-reveal style="--r:' + TILT[i % TILT.length] + 'deg;--d:' + (120 + i * 90) + 'ms">' + d[0] + '</li>';
     }).join('');
     $('#faqList').innerHTML = FAQ.map(function (q, i) {
       return '<div class="qa" data-reveal style="--d:' + (i * 70) + 'ms"><h3><button type="button" aria-expanded="false" aria-controls="ans' + i + '" id="q' + i + '">' + q[0] + '<span class="pm" aria-hidden="true"></span></button></h3>' +
@@ -194,20 +195,26 @@
   svcTrack.innerHTML = SERVICES.map(function (s, i) {
     var opts = '';
     if (s.options) {
-      opts = '<fieldset class="svc-opts"><legend class="sr-only">Escolha o modelo de ' + s.name + '</legend>' +
+      opts = '<fieldset class="fd-opts"><legend class="sr-only">Escolha o modelo de ' + s.name + '</legend>' +
         s.options.map(function (o, k) {
-          return '<label class="svc-opt"><input class="sr-only" type="radio" name="opt-' + s.id + '" value="' + k + '"' + (k === 0 ? ' checked' : '') + '>' + o + '</label>';
+          return '<label class="fd-opt"><input class="sr-only" type="radio" name="opt-' + s.id + '" value="' + k + '"' + (k === 0 ? ' checked' : '') + '>' + o + '</label>';
         }).join('') + '</fieldset>';
     }
+    /* Pasta de vidro (referência): fundo escuro, folhas saindo e frente translúcida com aba */
     return '<li class="svc-item" data-reveal style="--d:' + (i * 70) + 'ms">' +
-      '<article class="svc-card" id="svc-' + s.id + '" aria-labelledby="svc-t-' + s.id + '">' +
-        '<div class="svc-media" aria-hidden="true">' + ART[s.id] + '<span class="svc-badge">' + icon(ICONS[s.id]) + '</span></div>' +
-        '<div class="svc-body">' +
-          '<header class="svc-tab"><h3 class="svc-title" id="svc-t-' + s.id + '">' + s.name + '</h3><p class="svc-cat">' + GROUPS[s.cat] + '</p></header>' +
-          '<p class="svc-desc">' + s.desc + '</p>' + opts +
-          '<footer class="svc-foot">' +
-            '<p class="svc-num"><span class="n">' + pad2(i + 1) + '</span><span class="t">/ ' + pad2(SERVICES.length) + '</span></p>' +
-            '<button type="button" class="svc-cta" data-request="' + s.id + '">Contratar ' + ARROW + '</button>' +
+      '<article class="fd" id="svc-' + s.id + '" aria-labelledby="svc-t-' + s.id + '">' +
+        '<div class="fd-back" aria-hidden="true"></div>' +
+        '<div class="fd-papers" aria-hidden="true">' +
+          '<div class="fd-paper fd-p1">' + ART[s.id] + '</div>' +
+          '<div class="fd-paper fd-p2"><i></i><i></i><i></i></div>' +
+          '<div class="fd-paper fd-p3"><i></i><i></i></div>' +
+        '</div>' +
+        '<div class="fd-front">' +
+          '<header class="fd-tab"><span class="fd-ico">' + icon(ICONS[s.id]) + '</span><div><h3 class="fd-title" id="svc-t-' + s.id + '">' + s.name + '</h3><p class="fd-cat">' + GROUPS[s.cat] + '</p></div></header>' +
+          '<p class="fd-desc">' + s.desc + '</p>' + opts +
+          '<footer class="fd-foot">' +
+            '<p class="fd-num"><span class="n">' + pad2(i + 1) + '</span><span class="t">/ ' + pad2(SERVICES.length) + '</span></p>' +
+            '<button type="button" class="fd-cta" data-request="' + s.id + '">Contratar ' + ARROW + '</button>' +
           '</footer>' +
         '</div>' +
       '</article></li>';
@@ -241,7 +248,7 @@
   }
   svcTrack.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-request]'); if (!btn) return;
-    var s = findService(btn.getAttribute('data-request')), ch = $('input[type="radio"]:checked', btn.closest('.svc-card'));
+    var s = findService(btn.getAttribute('data-request')), ch = $('input[type="radio"]:checked', btn.closest('.fd'));
     goContact(serviceLabel(s, ch ? +ch.value : 0), '', 'Serviço selecionado: ' + s.name);
   });
   $$('[data-sol]').forEach(function (b) {
