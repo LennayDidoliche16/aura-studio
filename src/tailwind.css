@@ -52,7 +52,6 @@
   @media (min-width: 64rem) {
     .hero-media img { -webkit-mask: linear-gradient(90deg, #000 72%, transparent); mask: linear-gradient(90deg, #000 72%, transparent); }
   }
-  .hero-media .hero-logo { z-index: 1; }
   /* Linhas de chamada entre filetes, como "Learn more about us" na referência 1 */
   .hero-row {
     @apply flex min-h-[58px] items-center justify-between gap-4 px-1 font-display text-[.78rem] font-bold uppercase tracking-[.16em] text-charcoal no-underline transition-[padding,color] duration-300;
@@ -153,7 +152,7 @@
   .dif-h-b { @apply block font-brand font-bold leading-[.88] tracking-[-.035em]; font-size: clamp(3.4rem, 12vw, 7.6rem); }
   .dif-h-i {
     @apply block self-start font-script italic font-normal leading-[1.02] tracking-[-.02em];
-    font-size: clamp(3.3rem, 11.6vw, 7.4rem);
+    font-size: clamp(2.6rem, 8.6vw, 5.4rem);
     padding-inline-end: .14em;
     background: linear-gradient(90deg, #fff 30%, #9a9a9a 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
