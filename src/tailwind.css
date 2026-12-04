@@ -32,7 +32,6 @@
   --font-*: initial;
   --font-sans: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-display: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
-  --font-brand: "JA Jayagiri Sans", "Fredoka", "Nunito", system-ui, sans-serif;
   --font-script: "Instrument Serif", Georgia, "Times New Roman", serif;
 
   --ease-soft: cubic-bezier(.22, .8, .2, 1);
@@ -147,12 +146,13 @@
   }
 
   /* ---------- Diferenciais: pílulas de vidro sobre preto (referência das pílulas) ---------- */
-  /* Título em duas vozes: "Nossos" arredondado e pesado; "diferenciais" em serifa itálica com degradê */
+  /* Mesmo estilo de "Qual solução é ideal para você?": sans pesada + serifa itálica (aqui com degradê sobre o preto) */
   .dif-h { @apply m-0 flex flex-col text-white; }
-  .dif-h-b { @apply block font-brand font-bold leading-[.88] tracking-[-.035em]; font-size: clamp(3.4rem, 12vw, 7.6rem); }
+  .dif-h-b { @apply block font-display font-extrabold leading-[1.02] tracking-[-.035em]; font-size: clamp(2.6rem, 8vw, 5rem); }
   .dif-h-i {
-    @apply block self-start font-script italic font-normal leading-[1.02] tracking-[-.02em];
-    font-size: clamp(2.6rem, 8.6vw, 5.4rem);
+    @apply block self-start font-script italic font-normal leading-none tracking-[-.01em];
+    font-size: clamp(2.1rem, 6.4vw, 3.9rem);
+    margin-top: -.05em;
     padding-inline-end: .14em;
     background: linear-gradient(90deg, #fff 30%, #9a9a9a 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
